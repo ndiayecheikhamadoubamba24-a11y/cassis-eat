@@ -20,9 +20,9 @@ export function Card({ children, className, title, action }: { children: ReactNo
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'wave' | 'orange'
 const variants: Record<Variant, string> = {
-  primary: 'bg-humanitaire hover:bg-humanitaire-hover text-white',
-  orange: 'bg-orange hover:bg-[#FF4500] text-white',
-  secondary: 'bg-orange-social hover:bg-[#D67B20] text-white',
+  primary: 'bg-olive hover:bg-olive-hover text-white',
+  orange: 'bg-orange hover:bg-orange-actif text-white',
+  secondary: 'bg-orange hover:bg-orange-actif text-white',
   ghost: 'bg-slate-800/60 hover:bg-slate-700 text-slate-200 border border-bord',
   danger: 'bg-[#3D1A2D] hover:bg-[#52223c] text-alerte border border-alerte/30',
   wave: 'bg-wave hover:bg-[#1A8CD8] text-white',
@@ -44,7 +44,7 @@ export function Input({ label, className, ...props }: InputHTMLAttributes<HTMLIn
   return (
     <label className="block text-xs text-slate-400">
       {label && <span className="mb-1 block font-medium">{label}</span>}
-      <input {...props} className={cx('w-full rounded-lg border border-bord bg-nuit px-3 py-2 text-sm text-slate-100 outline-none focus:border-humanitaire', className)} />
+      <input {...props} className={cx('w-full rounded-lg border border-bord bg-nuit px-3 py-2 text-sm text-slate-100 outline-none focus:border-olive', className)} />
     </label>
   )
 }
@@ -53,7 +53,7 @@ export function Select({ label, children, className, ...props }: SelectHTMLAttri
   return (
     <label className="block text-xs text-slate-400">
       {label && <span className="mb-1 block font-medium">{label}</span>}
-      <select {...props} className={cx('w-full rounded-lg border border-bord bg-nuit px-3 py-2 text-sm text-slate-100 outline-none focus:border-humanitaire', className)}>
+      <select {...props} className={cx('w-full rounded-lg border border-bord bg-nuit px-3 py-2 text-sm text-slate-100 outline-none focus:border-olive', className)}>
         {children}
       </select>
     </label>
@@ -61,12 +61,12 @@ export function Select({ label, children, className, ...props }: SelectHTMLAttri
 }
 
 const tones = {
-  green: 'bg-humanitaire/15 text-emerald-300 border-humanitaire/30',
-  orange: 'bg-orange-social/15 text-orange-300 border-orange-social/30',
+  green: 'bg-olive/15 text-sauge border-olive/30',
+  orange: 'bg-orange/15 text-orange-300 border-orange/30',
   red: 'bg-[#3D1A2D] text-alerte border-alerte/30',
   blue: 'bg-[#15233D] text-[#4287F5] border-[#4287F5]/30',
   gray: 'bg-slate-800 text-slate-300 border-slate-700',
-  mint: 'bg-menthe/10 text-menthe border-menthe/30',
+  mint: 'bg-sauge/10 text-sauge border-sauge/30',
 }
 export type Tone = keyof typeof tones
 

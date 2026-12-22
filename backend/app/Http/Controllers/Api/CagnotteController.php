@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CagnotteMouvement;
 use App\Models\Paiement;
+use App\Payments\PaymentManager;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 
@@ -44,11 +45,11 @@ class CagnotteController extends Controller
         $data = $request->validate([
             'montant' => 'required|integer|min:500|max:5000000',
             'mode_paiement' => 'required|in:wave,orange_money,free_money,carte',
-            'telephone' => 'required_if:mode_paiement,orange_money,free_money|nullable|string|max:30',
+            'telephone' => 'nullable|string|max:30',
         ]);
-        $paiement = Paiement::create($data + ['objet_type' => 'contribution', 'utilisateur_id' => $request->user()->id]);
+        $paiement = PaymentManager::demarrer(new Paiement($data + ['objet_type' => 'contribution', 'utilisateur_id' => $request->user()->id]));
 
-        return response()->json(['reference' => $paiement->reference, 'checkout_url' => $paiement->urlCheckout()], 201);
+        return response()->json($paiement->pourClient(), 201);
     }
 
     /** Dépense hors repas (ex. achat groupé) — admin/comptable uniquement. */

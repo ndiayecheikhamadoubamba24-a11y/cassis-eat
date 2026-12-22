@@ -21,7 +21,7 @@ class Commande extends Model
 
     protected $attributes = ['statut' => 'en_attente_paiement', 'escrow_libere' => false, 'type' => 'standard'];
 
-    protected $fillable = ['utilisateur_id', 'prison_id', 'detenu_id', 'montant_total', 'type', 'mode_paiement', 'telephone_paiement'];
+    protected $fillable = ['utilisateur_id', 'prison_id', 'detenu_id', 'abonnement_id', 'montant_total', 'type', 'mode_paiement', 'telephone_paiement'];
 
     protected $casts = ['escrow_libere' => 'boolean', 'montant_total' => 'integer'];
 

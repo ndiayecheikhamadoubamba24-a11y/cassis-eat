@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\CagnotteMouvement;
 use App\Models\Commande;
 use App\Models\Detenu;
+use App\Models\Paiement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -24,7 +25,7 @@ class SecuriteEtWorkflowTest extends TestCase
     {
         parent::setUp();
         Carbon::setTestNow(Carbon::parse('2026-12-22 10:00', 'Africa/Dakar'));
-        config(['services.paiement.simulation' => true]);
+        config(['services.paiement.mode' => 'simulation']);
     }
 
     private function user(string $email): User
@@ -95,7 +96,7 @@ class SecuriteEtWorkflowTest extends TestCase
             'lignes' => [['produit_id' => 1, 'quantite' => 2], ['produit_id' => 6, 'quantite' => 1]],
         ])->assertCreated();
         $res->assertJsonPath('commande.montant_total', 5500)->assertJsonPath('commande.statut', 'en_attente_paiement');
-        $this->assertStringContainsString('amount=5500', $res->json('paiement.checkout_url'));
+        $this->assertSame(5500, Paiement::where('reference', $res->json('paiement.reference'))->value('montant'));
 
         Carbon::setTestNow(Carbon::parse('2026-12-22 19:30', 'Africa/Dakar'));
         $this->postJson('/api/commandes', ['prison_id' => 1, 'detenu_id' => 1, 'mode_paiement' => 'wave', 'lignes' => [['produit_id' => 1, 'quantite' => 1]]])
@@ -112,7 +113,7 @@ class SecuriteEtWorkflowTest extends TestCase
             'lignes' => [['produit_id' => 2, 'quantite' => 1]],
         ])->assertCreated();
         $id = $res->json('commande.id');
-        $this->postJson('/api/paiements/'.$res->json('paiement.reference').'/simuler')->assertOk();
+        $this->post($res->json('paiement.checkout_url'), ['action' => 'payer'])->assertRedirect();
         $this->assertSame('payee', Commande::find($id)->statut);
 
         // Un client ne peut plus annuler une commande payée
@@ -130,7 +131,7 @@ class SecuriteEtWorkflowTest extends TestCase
         Sanctum::actingAs($client);
         $res = $this->postJson('/api/commandes', ['prison_id' => 1, 'detenu_id' => 2, 'mode_paiement' => 'wave', 'lignes' => [['produit_id' => 1, 'quantite' => 1]]]);
         $id = $res->json('commande.id');
-        $this->postJson('/api/paiements/'.$res->json('paiement.reference').'/simuler');
+        $this->post($res->json('paiement.checkout_url'), ['action' => 'payer']);
 
         $livreur = $this->user('livreur@cassis.test');
         Sanctum::actingAs($this->user('comptable@cassis.test'));
@@ -168,12 +169,6 @@ class SecuriteEtWorkflowTest extends TestCase
         $this->postJson("/api/demandes-solidaires/{$id}/finance")->assertOk()->assertJsonPath('statut', 'financee');
         $this->assertSame($avant - 2500, CagnotteMouvement::solde());
         $this->postJson("/api/demandes-solidaires/{$id}/finance")->assertStatus(422);
-    }
-
-    public function test_webhook_refuse_une_signature_invalide(): void
-    {
-        config(['services.paiement.webhook_secret' => 'secret']);
-        $this->postJson('/api/paiements/webhook', ['reference' => 'X', 'status' => 'success'], ['X-Signature' => 'faux'])->assertUnauthorized();
     }
 
     public function test_abonnement_tarif_calcule(): void

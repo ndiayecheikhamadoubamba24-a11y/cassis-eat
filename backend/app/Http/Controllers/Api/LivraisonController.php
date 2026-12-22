@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Abonnement;
 use App\Models\Livraison;
 use App\Support\Audit;
 use Illuminate\Http\Request;
@@ -106,6 +107,13 @@ class LivraisonController extends Controller
                 $commande->statut = 'livree';
                 $commande->escrow_libere = true;
                 $commande->save();
+                if ($commande->abonnement_id) {
+                    $abo = Abonnement::find($commande->abonnement_id);
+                    $abo->increment('repas_livres_count');
+                    if ($abo->repas_livres_count >= $abo->nombre_repas_total) {
+                        $abo->update(['statut' => 'termine']);
+                    }
+                }
             } else {
                 $livraison->statut = 'echec';
             }

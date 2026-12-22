@@ -12,7 +12,7 @@ interface Kpis {
   par_prison: { nom: string; total: number }[]
 }
 
-const PIE = ['#1F8B4C', '#F28C28', '#64748B', '#78C0A8', '#FF6B35', '#4287F5', '#E3427D', '#A3C6BD']
+const PIE = ['#566A35', '#EC781E', '#64748B', '#B9CC8E', '#C9610F', '#4287F5', '#E3427D', '#D3DCBF']
 const tooltip = { contentStyle: { background: '#0B0F19', border: '1px solid #1E293B', borderRadius: 8, fontSize: 12 } }
 
 export default function Dashboard() {
@@ -25,9 +25,9 @@ export default function Dashboard() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
             <Stat label="Commandes du jour" value={data.commandes_jour} />
-            <Stat label="Repas livrés" value={data.repas_livres} accent="text-emerald-300" />
-            <Stat label="Solde cagnotte" value={formatFCFA(data.cagnotte.solde)} hint={`${data.cagnotte.repas_disponibles} repas disponibles`} accent="text-menthe" />
-            <Stat label="Séquestre en attente" value={formatFCFA(data.escrow_en_attente)} accent="text-orange-social" />
+            <Stat label="Repas livrés" value={data.repas_livres} accent="text-sauge" />
+            <Stat label="Solde cagnotte" value={formatFCFA(data.cagnotte.solde)} hint={`${data.cagnotte.repas_disponibles} repas disponibles`} accent="text-sauge" />
+            <Stat label="Séquestre en attente" value={formatFCFA(data.escrow_en_attente)} accent="text-orange" />
             <Stat label="Bénéficiaires servis" value={data.beneficiaires_servis} hint={`${data.demandes_en_attente} demande(s) en attente`} />
             <Stat label="Prisons actives" value={data.prisons_actives} />
           </div>
@@ -38,15 +38,15 @@ export default function Dashboard() {
                   <AreaChart data={data.serie_30j}>
                     <defs>
                       <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#1F8B4C" stopOpacity={0.5} />
-                        <stop offset="100%" stopColor="#1F8B4C" stopOpacity={0} />
+                        <stop offset="0%" stopColor="#566A35" stopOpacity={0.5} />
+                        <stop offset="100%" stopColor="#566A35" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid stroke="#1E293B" vertical={false} />
                     <XAxis dataKey="jour" tickFormatter={(d: string) => d.slice(8)} stroke="#64748B" fontSize={11} />
                     <YAxis allowDecimals={false} stroke="#64748B" fontSize={11} />
                     <Tooltip {...tooltip} formatter={(v) => [v, 'Commandes']} />
-                    <Area type="monotone" dataKey="commandes" stroke="#1F8B4C" strokeWidth={2} fill="url(#g)" />
+                    <Area type="monotone" dataKey="commandes" stroke="#566A35" strokeWidth={2} fill="url(#g)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>

@@ -2,18 +2,22 @@ import { formatFCFA, type ModePaiement } from '@cassis/shared';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { Alert, Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { api } from '../api/client';
 import { C, F } from '../constants/theme';
 import { MOYENS, PaymentPicker } from './PaymentPicker';
-import { Btn, Field, Notice } from './ui';
+import { Btn, Notice } from './ui';
 
 type Mode = Exclude<ModePaiement, 'cagnotte'>;
-interface Paiement { reference: string; checkout_url: string | null }
+interface Paiement { reference: string; checkout_url: string | null; prestataire?: 'wave' | 'paydunya' | 'simulation' }
+
+/** Adresse de retour dans l'application (doit correspondre à PAIEMENT_APP_RETURN_URL côté API). */
+const RETOUR_APP = 'delicecarceral://paiement';
 
 /**
- * Tunnel de paiement générique : choix du moyen → création côté serveur → ouverture Wave
- * → attente de la confirmation (webhook prestataire) par interrogation régulière.
+ * Tunnel de paiement générique : choix du moyen → création côté serveur → ouverture de la page
+ * de paiement (Wave, PayDunya ou page de test) → retour dans l'app → confirmation vérifiée par l'API.
  */
 export function PaiementFlow({ montant, creer, onSucces, messageSucces, disabled, moyens }: {
   montant: number; disabled?: boolean; moyens?: Mode[]; messageSucces: string;
@@ -21,7 +25,6 @@ export function PaiementFlow({ montant, creer, onSucces, messageSucces, disabled
   onSucces: (ref: string) => void;
 }) {
   const [mode, setMode] = useState<Mode | null>(null);
-  const [tel, setTel] = useState('');
   const [paiement, setPaiement] = useState<Paiement | null>(null);
   const [etat, setEtat] = useState<'saisie' | 'attente' | 'reussi' | 'echoue'>('saisie');
   const [busy, setBusy] = useState(false);
@@ -29,7 +32,7 @@ export function PaiementFlow({ montant, creer, onSucces, messageSucces, disabled
   const spin = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(1)).current;
 
-  const besoinTel = MOYENS.find((m) => m.id === mode)?.tel ?? false;
+  const label = MOYENS.find((m) => m.id === mode)?.label ?? '';
 
   useEffect(() => {
     if (etat !== 'attente') return;
@@ -51,13 +54,10 @@ export function PaiementFlow({ montant, creer, onSucces, messageSucces, disabled
     setBusy(true);
     setError(null);
     try {
-      const p = await creer(mode, besoinTel ? tel : null);
+      const p = await creer(mode, null);
       setPaiement(p);
       setEtat('attente');
-      if (p.checkout_url) {
-        const ok = await Linking.openURL(p.checkout_url).then(() => true).catch(() => false);
-        if (!ok) Alert.alert('Wave', "Impossible d'ouvrir Wave. Installez l'application Wave puis réessayez.");
-      }
+      await ouvrir(p);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -65,24 +65,33 @@ export function PaiementFlow({ montant, creer, onSucces, messageSucces, disabled
     }
   };
 
-  const verifier = async (manuel: boolean) => {
-    if (!paiement) return;
+  /** Ouvre la page de paiement ; au retour dans l'app, le statut est revérifié tout de suite. */
+  const ouvrir = async (p: Paiement) => {
+    if (!p.checkout_url) return;
     try {
-      const r = await api<{ statut: string }>(`/paiements/${paiement.reference}`);
-      if (r.statut === 'reussi') { setEtat('reussi'); onSucces(paiement.reference); }
+      if (Platform.OS === 'web') {
+        // Version web : la page de paiement s'ouvre dans un nouvel onglet, l'app reste ouverte et se met à jour
+        window.open(p.checkout_url, '_blank', 'noopener');
+      } else if (p.prestataire === 'wave') {
+        // Wave exige le navigateur du téléphone (pas une vue intégrée) pour basculer vers l'app Wave
+        await Linking.openURL(p.checkout_url);
+      } else {
+        await WebBrowser.openAuthSessionAsync(p.checkout_url, RETOUR_APP);
+        await verifier(false, p);
+      }
+    } catch {
+      Alert.alert('Paiement', "Impossible d'ouvrir la page de paiement. Réessayez.");
+    }
+  };
+
+  const verifier = async (manuel: boolean, p: Paiement | null = paiement) => {
+    if (!p) return;
+    try {
+      const r = await api<{ statut: string }>(`/paiements/${p.reference}`);
+      if (r.statut === 'reussi') { setEtat('reussi'); onSucces(p.reference); }
       else if (r.statut === 'echoue') setEtat('echoue');
       else if (manuel) Alert.alert('Paiement', 'Nous attendons encore la confirmation de votre opérateur.');
     } catch {}
-  };
-
-  const simuler = async () => {
-    if (!paiement) return;
-    try {
-      await api(`/paiements/${paiement.reference}/simuler`, { method: 'POST' });
-      await verifier(false);
-    } catch (e) {
-      setError((e as Error).message);
-    }
   };
 
   if (etat === 'reussi') {
@@ -100,12 +109,11 @@ export function PaiementFlow({ montant, creer, onSucces, messageSucces, disabled
         ) : <Ionicons name="close-circle" size={46} color={C.error} />}
         <Text style={st.waitTitle}>{etat === 'attente' ? 'En attente de confirmation…' : 'Paiement refusé'}</Text>
         <Text style={st.waitText}>
-          {etat === 'attente' ? `Validez le paiement de ${formatFCFA(montant)} dans votre application ${MOYENS.find((m) => m.id === mode)?.label}. Cet écran se met à jour automatiquement.` : 'Aucun montant n\'a été débité. Vous pouvez réessayer.'}
+          {etat === 'attente' ? `Finalisez le paiement de ${formatFCFA(montant)} par ${label} sur la page qui s'est ouverte. Cet écran se met à jour automatiquement.` : 'Aucun montant n\'a été débité. Vous pouvez réessayer.'}
         </Text>
         <Text style={st.ref}>Réf. {paiement?.reference}</Text>
         {etat === 'attente' && <Btn label="J'ai payé — vérifier" icon="refresh" color={C.card} onPress={() => verifier(true)} style={{ alignSelf: 'stretch' }} />}
-        {etat === 'attente' && paiement?.checkout_url && <Btn label="Rouvrir Wave" color={C.wave} onPress={() => Linking.openURL(paiement.checkout_url!)} style={{ alignSelf: 'stretch' }} />}
-        {__DEV__ && etat === 'attente' && <Btn label="[Dev] Simuler la confirmation" outline color={C.gold} onPress={simuler} style={{ alignSelf: 'stretch' }} />}
+        {etat === 'attente' && paiement?.checkout_url && <Btn label="Rouvrir la page de paiement" outline color={C.mint} onPress={() => paiement && ouvrir(paiement)} style={{ alignSelf: 'stretch' }} />}
         {etat === 'echoue' && <Btn label="Réessayer" onPress={() => { setEtat('saisie'); setPaiement(null); }} style={{ alignSelf: 'stretch' }} />}
         {error && <Notice tone="error">{error}</Notice>}
       </View>
@@ -115,11 +123,10 @@ export function PaiementFlow({ montant, creer, onSucces, messageSucces, disabled
   return (
     <View style={{ gap: 12 }}>
       <PaymentPicker value={mode} onChange={setMode} only={moyens} />
-      {besoinTel && <Field label="Numéro mobile money" keyboardType="phone-pad" value={tel} onChangeText={setTel} placeholder="77 123 45 67" />}
-      {mode === 'carte' && <Notice tone="warn" icon="card-outline">Le paiement par carte sera disponible prochainement.</Notice>}
+      {mode && <Notice icon="lock-closed-outline">{mode === 'wave' ? "Vous serez redirigé vers Wave pour valider le paiement." : mode === 'carte' ? 'Vous serez redirigé vers une page de paiement sécurisée pour saisir votre carte.' : `Vous serez redirigé vers une page de paiement sécurisée pour saisir votre numéro ${label}.`}</Notice>}
       {error && <Notice tone="error" icon="alert-circle-outline">{error}</Notice>}
       <Btn label={`Payer ${formatFCFA(montant)}`} icon="lock-closed" onPress={lancer} loading={busy}
-        disabled={disabled || !mode || mode === 'carte' || (besoinTel && tel.replace(/\D/g, '').length < 9)} />
+        disabled={disabled || !mode} />
     </View>
   );
 }

@@ -10,6 +10,7 @@ use App\Models\Paiement;
 use App\Models\Prison;
 use App\Models\Produit;
 use App\Models\User;
+use App\Payments\PaymentManager;
 use App\Support\Audit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -69,7 +70,7 @@ class CommandeController extends Controller
             'lignes.*.produit_id' => 'required|integer|exists:produits,id',
             'lignes.*.quantite' => 'required|integer|min:1|max:20',
             'mode_paiement' => 'required|in:wave,orange_money,free_money,carte',
-            'telephone_paiement' => 'required_if:mode_paiement,orange_money,free_money|nullable|string|max:30',
+            'telephone_paiement' => 'nullable|string|max:30',
         ]);
 
         $user = $request->user();
@@ -110,15 +111,15 @@ class CommandeController extends Controller
             ]);
             $commande->lignes()->createMany($lignes);
 
-            $paiement = Paiement::create([
+            $paiement = PaymentManager::demarrer(new Paiement([
                 'objet_type' => 'commande', 'objet_id' => $commande->id, 'montant' => $total,
                 'mode_paiement' => $data['mode_paiement'], 'telephone' => $data['telephone_paiement'] ?? null, 'utilisateur_id' => $user->id,
-            ]);
+            ]));
             Audit::log('commande.creation', $commande, ['montant' => $total]);
 
             return response()->json([
                 'commande' => $this->charger($commande->refresh(), $user),
-                'paiement' => ['reference' => $paiement->reference, 'checkout_url' => $paiement->urlCheckout()],
+                'paiement' => $paiement->pourClient(),
             ], 201);
         });
     }

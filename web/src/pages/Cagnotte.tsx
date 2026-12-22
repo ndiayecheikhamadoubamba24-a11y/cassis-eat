@@ -29,11 +29,11 @@ export default function Cagnotte() {
       <div className="print:block hidden mb-4"><h1 className="text-xl font-bold">Rapport cagnotte — Cassis Eats</h1><p>Édité le {new Date().toLocaleString('fr-FR')}</p></div>
       {solde.data && (
         <div className="mb-6 grid gap-4 md:grid-cols-4">
-          <Stat label="Solde net" value={formatFCFA(solde.data.solde)} accent={solde.data.solde < SEUIL_ALERTE ? 'text-alerte' : 'text-menthe'}
+          <Stat label="Solde net" value={formatFCFA(solde.data.solde)} accent={solde.data.solde < SEUIL_ALERTE ? 'text-alerte' : 'text-sauge'}
             hint={solde.data.solde < SEUIL_ALERTE ? `⚠ Sous le seuil d'alerte (${formatFCFA(SEUIL_ALERTE)})` : undefined} />
           <Stat label="Repas finançables" value={solde.data.repas_disponibles} hint="à 2 500 FCFA / repas" />
-          <Stat label="Total contributions" value={formatFCFA(solde.data.total_contributions)} accent="text-emerald-300" />
-          <Stat label="Total sorties" value={formatFCFA(solde.data.total_depenses)} accent="text-orange-social" />
+          <Stat label="Total contributions" value={formatFCFA(solde.data.total_contributions)} accent="text-sauge" />
+          <Stat label="Total sorties" value={formatFCFA(solde.data.total_depenses)} accent="text-orange" />
         </div>
       )}
       <Card title="Mouvements">
@@ -53,7 +53,7 @@ export default function Cagnotte() {
                 <Td><StatutBadge statut={m.type} /></Td>
                 <Td className="text-xs">{m.description ?? '—'}</Td>
                 <Td className="text-xs">{(m as { mode_paiement?: string }).mode_paiement ?? '—'}</Td>
-                <Td className={`font-semibold ${m.type === 'contribution' ? 'text-emerald-300' : 'text-orange-social'}`}>
+                <Td className={`font-semibold ${m.type === 'contribution' ? 'text-sauge' : 'text-orange'}`}>
                   {m.type === 'contribution' ? '+' : '−'} {formatFCFA(m.montant)}
                 </Td>
               </tr>

@@ -11,16 +11,18 @@ class Paiement extends Model
 
     protected $fillable = ['objet_type', 'objet_id', 'montant', 'mode_paiement', 'telephone', 'utilisateur_id'];
 
+    protected $hidden = ['prestataire_ref'];
+
+    protected $casts = ['montant' => 'integer'];
+
     protected static function booted(): void
     {
         static::creating(fn (Paiement $p) => $p->reference ??= 'PAY-'.strtoupper(Str::random(10)));
     }
 
-    /** URL de paiement selon le prestataire (Wave : lien marchand ; autres : à brancher sur le PSP). */
-    public function urlCheckout(): ?string
+    /** Ce que l'application reçoit après création d'un paiement. */
+    public function pourClient(): array
     {
-        return $this->mode_paiement === 'wave'
-            ? rtrim(config('services.wave.merchant_url'), '/').'/?amount='.$this->montant
-            : null;
+        return ['reference' => $this->reference, 'checkout_url' => $this->checkout_url, 'prestataire' => $this->prestataire];
     }
 }

@@ -32,10 +32,10 @@ const ROLE_LABEL: Record<string, string> = {
 function Logo() {
   return (
     <div className="flex items-center gap-3">
-      <img src="/favicon.svg" alt="" className="h-10 w-10" />
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1"><img src="/logo-mark.png" alt="" className="h-full w-full object-contain" /></span>
       <div>
         <p className="font-display text-base font-bold leading-tight">{BRAND.nom}</p>
-        <p className="text-[11px] text-menthe">{BRAND.slogan}</p>
+        <p className="text-[11px] text-sauge">{BRAND.slogan}</p>
       </div>
     </div>
   )
@@ -60,9 +60,9 @@ function Login({ onLogin }: { onLogin: (u: Me) => void }) {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-[radial-gradient(ellipse_at_top,#14534455,transparent_60%)] p-4">
+    <div className="flex min-h-full items-center justify-center bg-[radial-gradient(ellipse_at_top,#566A3555,transparent_60%)] p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-bord bg-panneau p-7 animate-fade-in">
-        <Logo />
+        <div className="rounded-xl bg-white px-6 py-3"><img src="/logo-full.png" alt="Cassis Eats — Nourrir avec dignité" className="mx-auto h-36 object-contain" /></div>
         <div>
           <h1 className="font-display text-lg font-semibold">Espace collaborateurs</h1>
           <p className="text-xs text-slate-400">{BRAND.sousTitre} — administration, comptabilité, établissements, livreurs.</p>
@@ -110,7 +110,7 @@ export default function App() {
             const active = t.id === current
             return (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold transition ${active ? 'bg-humanitaire text-white' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'}`}>
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold transition ${active ? 'bg-olive text-white' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'}`}>
                 <Icon size={16} /> {t.label}
               </button>
             )
@@ -118,7 +118,7 @@ export default function App() {
         </nav>
         <div className="rounded-xl border border-bord bg-nuit p-3">
           <p className="truncate text-sm font-semibold">{me.nom}</p>
-          <p className="flex items-center gap-1 text-[11px] text-menthe"><ShieldCheck size={12} /> {ROLE_LABEL[me.role]}</p>
+          <p className="flex items-center gap-1 text-[11px] text-sauge"><ShieldCheck size={12} /> {ROLE_LABEL[me.role]}</p>
           {me.prison && <p className="mt-0.5 truncate text-[11px] text-slate-500">{me.prison.nom}</p>}
           <button onClick={logout} className="mt-2 flex items-center gap-1.5 text-xs text-slate-400 hover:text-alerte"><LogOut size={14} /> Déconnexion</button>
         </div>

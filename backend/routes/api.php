@@ -28,7 +28,8 @@ Route::get('/produits/{produit}', [ProduitController::class, 'show']);
 Route::get('/cagnotte/solde', [CagnotteController::class, 'solde']);
 Route::get('/cagnotte/mouvements', [CagnotteController::class, 'mouvements']);
 Route::get('/demandes-solidaires', [DemandeSolidaireController::class, 'index']);
-Route::post('/paiements/webhook', [PaiementController::class, 'webhook'])->middleware('throttle:120,1');
+Route::post('/paiements/webhook/wave', [PaiementController::class, 'webhookWave'])->middleware('throttle:240,1');
+Route::post('/paiements/webhook/paydunya', [PaiementController::class, 'webhookPaydunya'])->middleware('throttle:240,1');
 
 // ---------- Authentifié ----------
 Route::middleware(['auth:sanctum', 'role:utilisateur,admin,livreur,representant_prison,comptable'])->group(function () {
@@ -46,7 +47,6 @@ Route::middleware(['auth:sanctum', 'role:utilisateur,admin,livreur,representant_
     Route::post('/commandes/{id}/annuler', [CommandeController::class, 'annuler']);
 
     Route::get('/paiements/{reference}', [PaiementController::class, 'show']);
-    Route::post('/paiements/{reference}/simuler', [PaiementController::class, 'simuler']);
 
     Route::get('/abonnements', [AbonnementController::class, 'index']);
     Route::get('/abonnements/{abonnement}', [AbonnementController::class, 'show']);

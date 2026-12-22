@@ -114,7 +114,6 @@ export default function AbonnementScreen() {
         <PaiementFlow
           montant={prix}
           disabled={!pret}
-          moyens={['wave', 'orange_money']}
           messageSucces="Abonnement activé ! Le premier repas sera livré ce soir."
           creer={async (mode, telephone) => {
             const r = await api<{ paiement: { reference: string; checkout_url: string | null } }>('/abonnements', {

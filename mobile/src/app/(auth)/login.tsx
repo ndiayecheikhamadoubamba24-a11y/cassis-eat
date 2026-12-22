@@ -1,11 +1,10 @@
-import { BRAND } from '@cassis/shared';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Btn, Field, Logo, Notice, s } from '../../components/ui';
+import { Btn, Field, Logo, LogoComplet, Notice, s } from '../../components/ui';
 import { C, F } from '../../constants/theme';
 import { useSession } from '../../lib/session';
 
@@ -49,11 +48,7 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: 24, paddingTop: insets.top + 40, gap: 18 }} keyboardShouldPersistTaps="handled">
-        <View style={{ alignItems: 'center', gap: 10 }}>
-          <Logo size={84} />
-          <Text style={st.brand}>{BRAND.nom}</Text>
-          <Text style={st.slogan}>« {BRAND.slogan} »</Text>
-        </View>
+        <LogoComplet width={250} />
 
         <View style={st.tabs}>
           {(['client', 'collab'] as const).map((t) => (
@@ -91,8 +86,6 @@ export default function Login() {
 }
 
 const st = StyleSheet.create({
-  brand: { color: C.white, fontFamily: F.bold, fontSize: 28 },
-  slogan: { color: C.soft, fontFamily: F.regular, fontSize: 14 },
   tabs: { flexDirection: 'row', backgroundColor: C.deep, borderRadius: 14, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 11, alignItems: 'center' },
   tabActive: { backgroundColor: C.orange },

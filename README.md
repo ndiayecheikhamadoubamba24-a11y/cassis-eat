@@ -19,7 +19,6 @@ Plateforme foodtech solidaire pour faire livrer des repas et des kits d'hygiène
 cd backend
 composer install
 cp .env.example .env && php artisan key:generate
-echo "PAIEMENT_SIMULATION=true" >> .env      # développement uniquement
 php artisan migrate --seed
 php artisan serve --host=0.0.0.0 --port=8000
 
@@ -58,14 +57,28 @@ cd mobile && npx tsc --noEmit
 - Le régime alimentaire (donnée de santé) n'est visible que par l'admin, le représentant de la prison concernée et le livreur assigné.
 - Le grand livre de la cagnotte est en écriture seule (modification et suppression bloquées dans le modèle et dans la RLS).
 - Le séquestre ne peut être libéré qu'après une livraison validée.
-- Les webhooks de paiement sont signés en HMAC SHA-256 (`PAIEMENT_WEBHOOK_SECRET`).
+- Un paiement n'est validé qu'après vérification auprès du prestataire : webhook Wave signé (`Wave-Signature`), statut PayDunya revérifié par l'API, montant contrôlé.
 - Pièces d'identité et preuves de livraison sont sur un stockage privé, téléchargeables uniquement par les rôles habilités.
 - Les actions sensibles sont journalisées dans `audit_logs`, consultable dans le back-office.
 - Les énumérations de la cagnotte sont unifiées : `contribution` / `allocation` / `depense`.
 
+## Paiements
+
+| Moyen | Prestataire | Ce qu'il faut |
+|---|---|---|
+| Wave | API Checkout Wave | `WAVE_API_KEY` et `WAVE_WEBHOOK_SECRET` (Business Portal Wave → Développeur) |
+| Orange Money, Mixx / Free Money, carte bancaire | PayDunya | `PAYDUNYA_MASTER_KEY`, `PAYDUNYA_PUBLIC_KEY`, `PAYDUNYA_PRIVATE_KEY`, `PAYDUNYA_TOKEN` (tableau de bord PayDunya) |
+
+- **Sans clés** (développement), l'API affiche une **page de paiement de test** : on y confirme ou refuse le paiement, sans argent réel. En production, un moyen non configuré est refusé.
+- `PAIEMENT_PUBLIC_URL` doit être l'adresse HTTPS publique de l'API : Wave et PayDunya y renvoient le client et les notifications.
+- Webhooks à déclarer : `https://<api>/api/paiements/webhook/wave` (Wave, stratégie « Signing secret ») et `https://<api>/api/paiements/webhook/paydunya` (envoyé automatiquement à PayDunya).
+- `PAYDUNYA_MODE=test` utilise le bac à sable PayDunya ; passer à `live` pour encaisser réellement.
+- Le paiement réussi passe la commande à `payee`, crédite la cagnotte (don ou parrainage) ou active l'abonnement.
+- Abonnements pour un détenu : `php artisan schedule:work` (ou une tâche cron `php artisan schedule:run` chaque minute) crée chaque matin à 8 h la commande du repas du jour.
+
 ## Avant la production
 
-- Remplacer le lien marchand Wave par l'API Checkout Wave et des webhooks signés (et faire de même pour Orange Money / PayDunya).
-- Mettre `PAIEMENT_SIMULATION=false`, configurer PostgreSQL, HTTPS et `EXPO_PUBLIC_API_URL`.
+- Renseigner les clés Wave et PayDunya (`PAYDUNYA_MODE=live`), `APP_ENV=production`, PostgreSQL, HTTPS, `PAIEMENT_PUBLIC_URL` et `EXPO_PUBLIC_API_URL`.
+- Tester un vrai paiement de petit montant avec chaque moyen avant l'ouverture.
 - Brancher un fournisseur SMS pour vérifier les numéros (OTP) et l'API Expo Push pour les notifications.
-- Ajouter les logos officiels des moyens de paiement et le logo Cassis Eats dans `mobile/assets/`.
+- Ajouter les logos officiels des moyens de paiement dans `mobile/assets/`.

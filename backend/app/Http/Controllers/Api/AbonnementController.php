@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Abonnement;
 use App\Models\Detenu;
 use App\Models\Paiement;
+use App\Payments\PaymentManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -35,8 +36,8 @@ class AbonnementController extends Controller
             'formule' => 'required|in:mensuel_30d,quinzaine_15d,hebdo_7d,custom',
             'jours' => 'required_if:formule,custom|nullable|integer|min:1|max:90',
             'detenu_id' => 'required_if:type_abonnement,detenu|nullable|exists:detenus,id',
-            'mode_paiement' => 'required|in:wave,orange_money',
-            'telephone' => 'required_if:mode_paiement,orange_money|nullable|string|max:30',
+            'mode_paiement' => 'required|in:wave,orange_money,free_money,carte',
+            'telephone' => 'nullable|string|max:30',
         ]);
         $jours = $data['formule'] === 'custom' ? (int) $data['jours'] : Abonnement::FORMULES[$data['formule']];
         $prix = Abonnement::prix($jours);
@@ -52,12 +53,12 @@ class AbonnementController extends Controller
             $abo->statut = 'en_attente_paiement';
             $abo->save();
 
-            $paiement = Paiement::create([
+            $paiement = PaymentManager::demarrer(new Paiement([
                 'objet_type' => 'abonnement', 'objet_id' => $abo->id, 'montant' => $prix,
                 'mode_paiement' => $data['mode_paiement'], 'telephone' => $data['telephone'] ?? null, 'utilisateur_id' => $request->user()->id,
-            ]);
+            ]));
 
-            return response()->json(['abonnement' => $abo, 'paiement' => ['reference' => $paiement->reference, 'checkout_url' => $paiement->urlCheckout()]], 201);
+            return response()->json(['abonnement' => $abo, 'paiement' => $paiement->pourClient()], 201);
         });
     }
 }

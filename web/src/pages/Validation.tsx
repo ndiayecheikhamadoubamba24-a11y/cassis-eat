@@ -72,7 +72,7 @@ export default function Validation() {
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} onClick={() => setNote(n)} aria-label={`${n} étoiles`}>
-                    <Star size={24} className={n <= note ? 'fill-orange-social text-orange-social' : 'text-slate-600'} />
+                    <Star size={24} className={n <= note ? 'fill-orange text-orange' : 'text-slate-600'} />
                   </button>
                 ))}
               </div>

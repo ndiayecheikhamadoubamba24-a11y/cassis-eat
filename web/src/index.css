@@ -6,12 +6,12 @@
   --color-nuit: #070A13;
   --color-panneau: #0B0F19;
   --color-bord: #1E293B;
-  --color-emeraude: #145344;
-  --color-humanitaire: #1F8B4C;
-  --color-humanitaire-hover: #1A7540;
-  --color-menthe: #78C0A8;
-  --color-orange: #FF6B35;
-  --color-orange-social: #F28C28;
+  --color-olive-fond: #3C4A24;
+  --color-olive: #566A35;
+  --color-olive-hover: #4A5C2D;
+  --color-sauge: #B9CC8E;
+  --color-orange: #EC781E;
+  --color-orange-actif: #C9610F;
   --color-alerte: #E3427D;
   --color-wave: #1DA1F2;
   --animate-fade-in: fadeIn 0.25s ease-out;
@@ -23,7 +23,7 @@
 
 html, body, #root { height: 100%; }
 body { background: var(--color-nuit); color: #F3F4F6; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-::selection { background: #1F8B4C66; }
+::selection { background: #566A3566; }
 @media print {
   body { background: white; color: black; }
   .no-print { display: none !important; }

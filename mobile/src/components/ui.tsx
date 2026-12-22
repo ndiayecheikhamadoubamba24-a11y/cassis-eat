@@ -1,15 +1,27 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F } from '../constants/theme';
 
+const LOGO_MARK = require('../../assets/logo-mark.png');
+const LOGO_FULL = require('../../assets/logo-full.png');
+
+/** Emblème Cassis Eats sur fond blanc arrondi (lisible sur le fond vert). */
 export function Logo({ size = 44 }: { size?: number }) {
   return (
-    <View style={[s.logo, { width: size, height: size, borderRadius: size * 0.32 }]}>
-      <View style={{ width: size * 0.55, height: size * 0.55, borderRadius: size, backgroundColor: C.orange, marginTop: size * 0.12 }} />
-      <View style={{ position: 'absolute', top: size * 0.12, width: size * 0.16, height: size * 0.26, borderRadius: size, backgroundColor: C.mint }} />
+    <View style={[s.logo, { width: size, height: size, borderRadius: size * 0.28, padding: size * 0.1 }]}>
+      <Image source={LOGO_MARK} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityLabel="Cassis Eats" />
+    </View>
+  );
+}
+
+/** Logo complet (emblème + nom + slogan) dans une carte blanche. */
+export function LogoComplet({ width = 260 }: { width?: number }) {
+  return (
+    <View style={[s.logoFull, { width }]}>
+      <Image source={LOGO_FULL} style={{ width: width - 36, height: (width - 36) / 1.16 }} resizeMode="contain" accessibilityLabel="Cassis Eats — Nourrir avec dignité" />
     </View>
   );
 }
@@ -55,7 +67,7 @@ export function Field({ label, ...props }: TextInputProps & { label?: string }) 
   return (
     <View style={{ marginBottom: 12 }}>
       {label && <Text style={s.label}>{label}</Text>}
-      <TextInput placeholderTextColor="#7FA79C" {...props} style={[s.input, props.multiline && { minHeight: 90, textAlignVertical: 'top' }, props.style]} />
+      <TextInput placeholderTextColor="#9DAA82" {...props} style={[s.input, props.multiline && { minHeight: 90, textAlignVertical: 'top' }, props.style]} />
     </View>
   );
 }
@@ -99,7 +111,8 @@ export function StatutPill({ statut }: { statut: string }) {
 }
 
 export const s = StyleSheet.create({
-  logo: { backgroundColor: C.deep, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.mint + '55' },
+  logo: { backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
+  logoFull: { alignSelf: 'center', backgroundColor: C.white, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: C.bg },
   back: { width: 36, height: 36, borderRadius: 12, backgroundColor: C.deep, alignItems: 'center', justifyContent: 'center' },
   title: { color: C.white, fontFamily: F.bold, fontSize: 20, lineHeight: 26 },

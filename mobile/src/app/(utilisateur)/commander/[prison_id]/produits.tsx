@@ -48,7 +48,7 @@ export default function Produits() {
       <View style={{ paddingHorizontal: 16, gap: 10 }}>
         <View style={st.search}>
           <Ionicons name="search" size={18} color={C.soft} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Rechercher un produit" placeholderTextColor="#7FA79C" style={st.searchInput} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Rechercher un produit" placeholderTextColor="#9DAA82" style={st.searchInput} />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
           {CATS.map(([id, l]) => (

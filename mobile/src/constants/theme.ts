@@ -1,10 +1,10 @@
 import { colors } from '@cassis/shared';
 
 export const C = {
-  bg: colors.emeraude,
-  deep: colors.emeraudeFonce,
-  card: colors.emeraudeCarte,
-  mint: colors.menthe,
+  bg: colors.oliveFond,
+  deep: colors.oliveFonce,
+  card: colors.oliveCarte,
+  mint: colors.sauge,
   soft: colors.texteClairVert,
   orange: colors.orange,
   orangeActive: colors.orangeActif,
@@ -16,7 +16,7 @@ export const C = {
   error: '#FF6B6B',
   success: colors.succes,
   wave: colors.wave,
-  vert: colors.vertHumanitaire,
+  vert: colors.olive,
 };
 
 export const F = {

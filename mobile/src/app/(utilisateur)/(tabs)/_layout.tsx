@@ -45,12 +45,13 @@ function HomeButton({ onPress, focused }: { onPress?: (...a: never[]) => void; f
   );
 }
 
-export const unstable_settings = { initialRouteName: 'accueil' };
+export const unstable_settings = { anchor: 'accueil' };
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarShowLabel: false,

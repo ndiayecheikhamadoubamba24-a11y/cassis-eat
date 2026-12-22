@@ -8,6 +8,7 @@ use App\Models\Commande;
 use App\Models\DemandeSolidaire;
 use App\Models\Detenu;
 use App\Models\Prison;
+use App\Models\Produit;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -88,6 +89,8 @@ class DemandeSolidaireController extends Controller
             $detenu = $demande->detenu;
             abort_if($detenu->statut_verification === 'introuvable', 422, 'Détenu introuvable.');
             $prison = Prison::findOrFail($detenu->prison_id);
+            $repas = Produit::repasPour($detenu->regime_alimentaire, now()->dayOfYear);
+            abort_unless($repas, 422, 'Aucun repas compatible avec le régime du détenu au catalogue.');
 
             $commande = new Commande([
                 'utilisateur_id' => $request->user()->id, 'prison_id' => $prison->id, 'detenu_id' => $detenu->id,
@@ -95,6 +98,7 @@ class DemandeSolidaireController extends Controller
             ]);
             $commande->statut = 'payee';
             $commande->save();
+            $commande->lignes()->create(['produit_id' => $repas->id, 'quantite' => 1, 'prix_unitaire' => CagnotteController::PRIX_REPAS]);
 
             CagnotteMouvement::create([
                 'type' => 'allocation', 'montant' => CagnotteController::PRIX_REPAS, 'commande_id' => $commande->id,

@@ -42,8 +42,8 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#1F8B4C",
-          "imageWidth": 200
+          "backgroundColor": "#FFFFFF",
+          "imageWidth": 260
         }
       ],
       [
@@ -57,7 +57,8 @@
         {
           "locationWhenInUsePermission": "Votre position sert à trouver l'établissement le plus proche."
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

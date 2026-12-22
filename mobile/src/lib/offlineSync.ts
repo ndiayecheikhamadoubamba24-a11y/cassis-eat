@@ -1,6 +1,5 @@
 import NetInfo from '@react-native-community/netinfo';
 import * as SQLite from 'expo-sqlite';
-import { Platform } from 'react-native';
 import { api, ApiError } from '../api/client';
 
 export interface PendingValidation {
@@ -24,10 +23,6 @@ function db() {
 
 /** Enregistre immédiatement la preuve en local, puis tente l'envoi. */
 export async function enregistrerPreuve(p: Omit<PendingValidation, 'id' | 'created_at'>): Promise<'envoyee' | 'en_attente'> {
-  if (Platform.OS === 'web') {
-    await envoyer(p);
-    return 'envoyee';
-  }
   const d = await db();
   await d.runAsync(
     'INSERT OR REPLACE INTO pending_validations (livraison_id, photo_base64, signature_base64, geo_latitude, geo_longitude, created_at) VALUES (?, ?, ?, ?, ?, ?)',
@@ -46,7 +41,7 @@ async function envoyer(p: Omit<PendingValidation, 'id' | 'created_at'>) {
 
 let enCours = false;
 export async function synchroniser(): Promise<{ envoyees: number[]; restantes: number }> {
-  if (Platform.OS === 'web' || enCours) return { envoyees: [], restantes: 0 };
+  if (enCours) return { envoyees: [], restantes: 0 };
   enCours = true;
   const envoyees: number[] = [];
   try {
@@ -72,7 +67,6 @@ export async function synchroniser(): Promise<{ envoyees: number[]; restantes: n
 }
 
 export async function nombreEnAttente(): Promise<number> {
-  if (Platform.OS === 'web') return 0;
   const r = await (await db()).getFirstAsync<{ n: number }>('SELECT COUNT(*) as n FROM pending_validations');
   return r?.n ?? 0;
 }

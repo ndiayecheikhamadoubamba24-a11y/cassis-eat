@@ -3,74 +3,67 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Abonnement;
-use App\Models\CagnotteMouvement;
-use App\Models\Commande;
 use App\Models\Paiement;
-use App\Support\Audit;
+use App\Payments\PaymentManager;
+use App\Payments\WaveGateway;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PaiementController extends Controller
 {
-    /** Webhook prestataire, signé en HMAC SHA-256 (en-tête X-Signature). */
-    public function webhook(Request $request)
-    {
-        $secret = config('services.paiement.webhook_secret');
-        $signature = hash_hmac('sha256', $request->getContent(), (string) $secret);
-        abort_unless($secret && hash_equals($signature, (string) $request->header('X-Signature')), 401, 'Signature invalide.');
-
-        $data = $request->validate(['reference' => 'required|string', 'status' => 'required|string', 'transaction_id' => 'nullable|string']);
-
-        return $this->appliquer(Paiement::where('reference', $data['reference'])->firstOrFail(), $data['status'] === 'success', $data['transaction_id'] ?? null);
-    }
-
-    /** Confirmation simulée pour le développement (désactivée par défaut). */
-    public function simuler(Request $request, string $reference)
-    {
-        abort_unless(config('services.paiement.simulation'), 404);
-        $paiement = Paiement::where('reference', $reference)->where('utilisateur_id', $request->user()->id)->firstOrFail();
-
-        return $this->appliquer($paiement, $request->boolean('succes', true), 'SIMULATION');
-    }
-
+    /** Statut d'un paiement ; s'il est en attente, on interroge le prestataire. */
     public function show(Request $request, string $reference)
     {
-        return Paiement::where('reference', $reference)->where('utilisateur_id', $request->user()->id)->firstOrFail();
+        $paiement = Paiement::where('reference', $reference)->where('utilisateur_id', $request->user()->id)->firstOrFail();
+        $paiement = PaymentManager::synchroniser($paiement);
+
+        return $paiement->only(['reference', 'statut', 'montant', 'mode_paiement', 'objet_type', 'objet_id', 'prestataire']);
     }
 
-    private function appliquer(Paiement $paiement, bool $succes, ?string $transaction)
+    /** Webhook Wave — signature « Wave-Signature » (ou secret partagé « Authorization: Bearer »). */
+    public function webhookWave(Request $request)
     {
-        if ($paiement->statut !== 'en_attente') {
-            return $paiement; // idempotent
+        $secret = (string) config('services.wave.webhook_secret');
+        $corps = $request->getContent();
+        $valide = $secret !== '' && (
+            WaveGateway::signatureValide((string) $request->header('Wave-Signature'), $corps, $secret)
+            || hash_equals('Bearer '.$secret, (string) $request->header('Authorization'))
+        );
+        abort_unless($valide, 401, 'Signature invalide.');
+
+        $evt = json_decode($corps, true) ?: [];
+        $session = $evt['data'] ?? [];
+        $paiement = isset($session['client_reference'])
+            ? Paiement::where('reference', $session['client_reference'])->where('prestataire', 'wave')->first()
+            : null;
+        if (! $paiement) {
+            return response()->json(['ok' => true]); // évènement sans rapport (2xx pour éviter les renvois)
         }
 
-        DB::transaction(function () use ($paiement, $succes, $transaction) {
-            $paiement->statut = $succes ? 'reussi' : 'echoue';
-            $paiement->transaction_prestataire = $transaction;
-            $paiement->save();
+        match ($evt['type'] ?? null) {
+            'checkout.session.completed' => PaymentManager::appliquer($paiement, WaveGateway::interpreter($session, $paiement) === 'reussi', $session['transaction_id'] ?? null),
+            'checkout.session.payment_failed' => PaymentManager::appliquer($paiement, false),
+            default => null,
+        };
 
-            match ($paiement->objet_type) {
-                'commande' => $this->commande($paiement, $succes),
-                'contribution' => $succes ? CagnotteMouvement::create([
-                    'type' => 'contribution', 'montant' => $paiement->montant, 'mode_paiement' => $paiement->mode_paiement,
-                    'utilisateur_id' => $paiement->utilisateur_id, 'description' => 'Don à la cagnotte solidaire',
-                ]) : null,
-                'abonnement' => Abonnement::whereKey($paiement->objet_id)->update(['statut' => $succes ? 'actif' : 'annule']),
-                default => null,
-            };
-        });
-        Audit::log('paiement.'.($succes ? 'reussi' : 'echoue'), $paiement, ['objet' => $paiement->objet_type]);
-
-        return $paiement->refresh();
+        return response()->json(['ok' => true]);
     }
 
-    private function commande(Paiement $paiement, bool $succes): void
+    /** Notification PayDunya : on ne lit que le token, puis on revérifie le statut auprès de PayDunya. */
+    public function webhookPaydunya(Request $request)
     {
-        $commande = Commande::find($paiement->objet_id);
-        if ($commande && $commande->statut === 'en_attente_paiement') {
-            $commande->statut = $succes ? 'payee' : 'annulee';
-            $commande->save();
+        $data = $request->input('data');
+        if (is_string($data)) {
+            $data = json_decode($data, true);
         }
+        $token = $data['invoice']['token'] ?? $request->input('token');
+        $paiement = $token ? Paiement::where('prestataire', 'paydunya')->where('prestataire_ref', $token)->first() : null;
+        if ($paiement) {
+            PaymentManager::synchroniser($paiement);
+        } else {
+            Log::info('Notification PayDunya sans paiement correspondant');
+        }
+
+        return response()->json(['ok' => true]);
     }
 }

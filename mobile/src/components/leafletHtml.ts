@@ -11,8 +11,8 @@ export function leafletHtml(prisons: Prison[], position?: { lat: number; lng: nu
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>html,body,#m{height:100%;margin:0;font-family:sans-serif}
 .pin{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #0005;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
-.o{background:linear-gradient(135deg,#1F8B4C,#145344)}.f{background:#718096}
-.pop b{display:block;margin-bottom:2px}.pop button{margin-top:6px;background:#FF6B35;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700}</style></head>
+.o{background:linear-gradient(135deg,#566A35,#3C4A24)}.f{background:#718096}
+.pop b{display:block;margin-bottom:2px}.pop button{margin-top:6px;background:#EC781E;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700}</style></head>
 <body><div id="m"></div><script>
 var pins=${JSON.stringify(pins)};var me=${JSON.stringify(position ?? null)};
 var map=L.map('m',{zoomControl:false}).setView([14.6928,-17.4467],10);
