@@ -21,10 +21,21 @@ function TabIcon({ focused, name }: { focused: boolean; name: string }) {
   }, [focused, scale]);
   const [on, off, label] = ICONS[name];
   return (
-    <Animated.View style={{ alignItems: 'center', transform: [{ scale }] }}>
-      <Ionicons name={focused ? on : off} size={22} color={focused ? C.orange : C.inactive} />
-      <Text style={[st.label, { color: focused ? C.orange : C.inactive }]}>{label}</Text>
-    </Animated.View>
+    <View style={st.item}>
+      {/* Seule l'icône grossit : le libellé garde sa taille pour ne jamais passer à la ligne */}
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Ionicons name={focused ? on : off} size={22} color={focused ? C.orange : C.inactive} />
+      </Animated.View>
+      <Text
+        style={[st.label, { color: focused ? C.orange : C.inactive }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        maxFontSizeMultiplier={1.2}
+      >
+        {label}
+      </Text>
+    </View>
   );
 }
 
@@ -58,6 +69,8 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: C.bg },
         tabBarStyle: [st.bar, { bottom: Math.max(insets.bottom, 12) }],
         tabBarItemStyle: { paddingTop: 10 },
+        // Par défaut l'icône est enfermée dans une boîte d'environ 31 px : on lui donne toute la largeur de l'onglet
+        tabBarIconStyle: { width: '100%', height: 46 },
         tabBarIcon: ({ focused }) => (route.name === 'accueil' ? null : <TabIcon focused={focused} name={route.name} />),
       })}
     >
@@ -73,8 +86,9 @@ export default function TabsLayout() {
 export const TAB_BAR_SPACE = 110;
 
 const st = StyleSheet.create({
-  bar: { position: 'absolute', left: 16, right: 16, height: 66, borderRadius: 30, backgroundColor: C.white, borderTopWidth: 0, elevation: 10, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  label: { fontFamily: F.semi, fontSize: 11, marginTop: 2 },
+  bar: { position: 'absolute', left: 12, right: 12, height: 66, borderRadius: 30, backgroundColor: C.white, borderTopWidth: 0, elevation: 10, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  item: { width: '100%', alignItems: 'center' },
+  label: { fontFamily: F.semi, fontSize: 10.5, marginTop: 3, textAlign: 'center' },
   homeWrap: { flex: 1, alignItems: 'center' },
   home: { width: 60, height: 60, borderRadius: 30, marginTop: -22, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.white, elevation: 8, shadowColor: C.orange, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
 });
