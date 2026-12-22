@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header, s } from '../../../../components/ui';
 import { FALLBACK_PRODUITS } from '../../../../constants/fallbackData';
 import { C, F } from '../../../../constants/theme';
+import { RetourPrisons } from '../../../../components/RetourPrisons';
 import { useCart } from '../../../../lib/cart';
 import { KEYS, storage } from '../../../../lib/storage';
 import { useData } from '../../../../lib/useData';
@@ -40,7 +41,7 @@ export default function Produits() {
     && (!regime || regime === 'normal' || p.type !== 'repas' || p.regime_compatible.includes(regime)),
   ), [data, cat, q, favoris, regime]);
 
-  if (!cart.prison) { router.replace('/prisons'); return null; }
+  if (!cart.prison) return <RetourPrisons />;
 
   return (
     <View style={s.screen}>

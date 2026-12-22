@@ -6,12 +6,13 @@ import { api } from '../../../../api/client';
 import { PaiementFlow } from '../../../../components/PaiementFlow';
 import { Header, s } from '../../../../components/ui';
 import { C, F } from '../../../../constants/theme';
+import { RetourPrisons } from '../../../../components/RetourPrisons';
 import { useCart } from '../../../../lib/cart';
 
 export default function Paiement() {
   const cart = useCart();
   const commandeRef = useRef<Commande | null>(null);
-  if (!cart.prison || !cart.detenu) { router.replace('/prisons'); return null; }
+  if (!cart.prison || !cart.detenu) return <RetourPrisons />;
 
   const creer = async (mode: string, telephone: string | null) => {
     const res = await api<{ commande: Commande; paiement: { reference: string; checkout_url: string | null } }>('/commandes', {
@@ -41,8 +42,8 @@ export default function Paiement() {
           messageSucces="Paiement confirmé !"
           onSucces={() => {
             const c = commandeRef.current!;
-            cart.reset();
-            router.replace({ pathname: '/commander/[prison_id]/confirmation', params: { prison_id: String(c.prison_id), reference: c.reference, montant: String(c.montant_total) } });
+            // Le panier est vidé par l'écran de confirmation, une fois celui-ci affiché
+            router.push({ pathname: '/commander/[prison_id]/confirmation', params: { prison_id: String(c.prison_id), reference: c.reference, montant: String(c.montant_total) } });
           }}
         />
       </ScrollView>

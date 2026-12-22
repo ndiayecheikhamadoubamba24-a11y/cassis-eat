@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { api } from '../../../../api/client';
 import { Btn, Field, Header, Notice, s } from '../../../../components/ui';
 import { C, F } from '../../../../constants/theme';
+import { RetourPrisons } from '../../../../components/RetourPrisons';
 import { useCart } from '../../../../lib/cart';
 
 export default function DetenuScreen() {
@@ -25,10 +26,7 @@ export default function DetenuScreen() {
     return () => clearTimeout(t);
   }, [q, prison]);
 
-  if (!prison) {
-    router.replace('/prisons');
-    return null;
-  }
+  if (!prison) return <RetourPrisons />;
 
   const suivant = () => router.push({ pathname: '/commander/[prison_id]/produits', params: { prison_id: String(prison.id) } });
 

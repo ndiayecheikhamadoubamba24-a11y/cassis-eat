@@ -3,11 +3,12 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Btn, Card, Header, Notice, s } from '../../../../components/ui';
 import { C, F } from '../../../../constants/theme';
+import { RetourPrisons } from '../../../../components/RetourPrisons';
 import { useCart } from '../../../../lib/cart';
 
 export default function Resume() {
   const cart = useCart();
-  if (!cart.prison || !cart.detenu) { router.replace('/prisons'); return null; }
+  if (!cart.prison || !cart.detenu) return <RetourPrisons />;
   const items = Object.values(cart.items);
 
   return (
