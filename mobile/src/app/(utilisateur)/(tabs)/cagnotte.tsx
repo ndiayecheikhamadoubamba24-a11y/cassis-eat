@@ -9,6 +9,10 @@ import { C, F } from '../../../constants/theme';
 import { useData } from '../../../lib/useData';
 import { TAB_BAR_SPACE } from './_layout';
 import { api } from '../../../api/client';
+import { Bocal3D } from '../../../components/three/Bocal3D';
+
+/** Niveau « plein » du bocal 3D : 150 repas finançables. */
+const OBJECTIF_REPAS = 150;
 
 type Demande = { id: number; statut: string; beneficiaire: string; prison: string; created_at: string };
 
@@ -30,6 +34,7 @@ export default function Cagnotte() {
       <Header title="Cagnotte solidaire" subtitle="Transparente et vérifiable" back={false} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: TAB_BAR_SPACE, gap: 14 }}>
         <View style={st.hero}>
+          <Bocal3D niveau={Math.floor(Math.max(solde.data.solde, 0) / PRIX_REPAS_SOLIDAIRE) / OBJECTIF_REPAS} size={170} style={{ marginTop: -8, marginBottom: -6 }} />
           <Text style={st.heroLabel}>Solde disponible</Text>
           <Text style={st.heroValue}>{formatFCFA(solde.data.solde)}</Text>
           <View style={st.heroBadge}><Ionicons name="restaurant" size={14} color={C.deep} /><Text style={st.heroBadgeText}>{Math.floor(Math.max(solde.data.solde, 0) / PRIX_REPAS_SOLIDAIRE)} repas finançables</Text></View>

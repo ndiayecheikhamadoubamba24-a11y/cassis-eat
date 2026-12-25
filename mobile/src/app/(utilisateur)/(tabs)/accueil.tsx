@@ -11,6 +11,7 @@ import { useCart } from '../../../lib/cart';
 import { useSession } from '../../../lib/session';
 import { useData } from '../../../lib/useData';
 import { TAB_BAR_SPACE } from './_layout';
+import { Plat3D } from '../../../components/three/Plat3D';
 
 const FILTRES = [['tous', 'Tous'], ['repas', 'Repas'], ['boisson', 'Boissons'], ['hygiene', 'Hygiène'], ['divers', 'Divers']] as const;
 
@@ -54,8 +55,11 @@ export default function Accueil() {
         {produits.offline && <View style={{ marginBottom: 12 }}><Notice tone="warn" icon="cloud-offline-outline">Mode hors-ligne : catalogue de secours affiché.</Notice></View>}
 
         <View style={st.banner}>
-          <Text style={st.welcome}>Bienvenue {user?.nom?.split(' ')[0]} 👋</Text>
-          <Text style={s.body}>Faites parvenir un repas chaud ou un kit d'hygiène à un proche détenu, ou offrez un repas à un détenu isolé.</Text>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={st.welcome}>Bienvenue {user?.nom?.split(' ')[0]} 👋</Text>
+            <Text style={s.body}>Faites parvenir un repas chaud ou un kit d'hygiène à un proche détenu, ou offrez un repas à un détenu isolé.</Text>
+          </View>
+          <Plat3D size={112} style={{ marginRight: -8, marginVertical: -10 }} />
         </View>
 
         <View style={st.grid}>
@@ -144,7 +148,7 @@ const st = StyleSheet.create({
   brand: { color: C.white, fontFamily: F.bold, fontSize: 22, lineHeight: 26 },
   slogan: { color: C.soft, fontFamily: F.regular, fontSize: 12 },
   avatar: { width: 42, height: 42, borderRadius: 14, borderWidth: 2, borderColor: C.mint },
-  banner: { backgroundColor: C.deep, borderRadius: 18, padding: 16, marginBottom: 14, gap: 4 },
+  banner: { backgroundColor: C.deep, borderRadius: 18, padding: 16, marginBottom: 14, flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden' },
   welcome: { color: C.white, fontFamily: F.bold, fontSize: 18 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginBottom: 14 },
   action: { width: '47.5%', borderRadius: 18, padding: 14, minHeight: 130, borderWidth: 1.5 },
